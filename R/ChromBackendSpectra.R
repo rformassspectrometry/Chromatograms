@@ -279,9 +279,6 @@ setMethod("factorize", "ChromBackendSpectra",
                            .spectra(object), columns = factorize.by)),
                          list(sep = "_")))
             spectra_f <- factor(spectra_f, levels = unique(spectra_f))
-            ## spectra_f <- interaction(as.list(
-            ##     spectraData(.spectra(object), columns = factorize.by)),
-            ##     drop = TRUE, sep = "_")
             cd <- .chromData(object)
 
             if (nrow(cd)) {
