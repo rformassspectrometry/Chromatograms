@@ -1,5 +1,11 @@
 # Version 1.3
 
+## Change in 1.3.6
+
+- Fix `ChromBackendSpectra()` issue with MS data files not being provided in
+  alphanumeric order (issue
+  [#71](https://github.com/rformassspectrometry/Chromatograms/issues/71)).
+
 ## Change in 1.3.5
 
 - Add funtions to generate `ggplot` figures: `ggplotChromatograms()` and

@@ -274,9 +274,14 @@ setMethod("factorize", "ChromBackendSpectra",
                      spectraVariables(.spectra(object))))
                   stop("All 'factorize.by' variables must be in the ",
                        "Spectra object.")
-            spectra_f <- interaction(as.list(
-                spectraData(.spectra(object), columns = factorize.by)),
-                drop = TRUE, sep = "_")
+            spectra_f <- do.call(
+                paste, c(as.list(spectraData(
+                           .spectra(object), columns = factorize.by)),
+                         list(sep = "_")))
+            spectra_f <- factor(spectra_f, levels = unique(spectra_f))
+            ## spectra_f <- interaction(as.list(
+            ##     spectraData(.spectra(object), columns = factorize.by)),
+            ##     drop = TRUE, sep = "_")
             cd <- .chromData(object)
 
             if (nrow(cd)) {
