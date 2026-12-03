@@ -136,6 +136,7 @@ test_that("factorize() works", {
     tmp$msLevel <- c(1L, 2L, 3L)
     idx_before <- chromSpectraIndex(tmp)
     tmp <- factorize(tmp)
+    int_after <- intensity(tmp)
     idx_after <- chromSpectraIndex(tmp)
     expect_false(identical(idx_before, idx_after))
     expect_identical(levels(chromSpectraIndex(tmp)),
@@ -143,6 +144,17 @@ test_that("factorize() works", {
     tmp@spectra$extra_col <- seq_len(length(tmp@spectra))
     expect_error(factorize(tmp, factorize.by = c("msLevel", "extra_col")),
                  "must be in chromData")
+    expect_equal(intensity(be_sp)[[1L]], int_after[[1L]])
+    expect_equal(int_after[[2L]], numeric())
+    expect_equal(int_after[[3L]], numeric())
+
+    ## Different order.
+    tmp$msLevel <- c(3L, 1L, 2L)
+    tmp <- factorize(tmp)
+    expect_equal(order(levels(chromSpectraIndex(tmp))), c(2, 3, 1))
+    expect_equal(intensity(be_sp)[[2L]], intensity(tmp)[[2L]])
+    expect_equal(intensity(tmp)[[1L]], numeric())
+    expect_equal(intensity(tmp)[[3L]], numeric())
 })
 
 test_that("factorize() fills rt columns with numeric vectors", {
