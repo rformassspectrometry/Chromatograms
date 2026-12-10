@@ -69,6 +69,31 @@ test_that("backendInitialize works", {
                 colnames(bd_tmp@chromData)))
 })
 
+test_that("backendInitialize works with files in arbitrary order", {
+    ## the `interaction()` call from `factorize()` converts all variables to
+    ## factors. This can lead to unexpected behaviour if levels are
+    ## alphabetically ordered.
+    fls <- sort(c(MsDataHub::ko15.CDF(), MsDataHub::ko16.CDF()))
+    s1 <- Spectra(fls[1])
+    s2 <- Spectra(fls[2])
+    s_ord <- Spectra(fls)
+    s_unord <- Spectra(fls[2:1])
+    ## files in alphabetic order
+    be_ord <- backendInitialize(ChromBackendSpectra(), spectra = s_ord)
+    expect_equal(normalizePath(dataOrigin(be_ord)), normalizePath(unname(fls)))
+    be_1 <- backendInitialize(ChromBackendSpectra(), spectra = s1)
+    be_2 <- backendInitialize(ChromBackendSpectra(), spectra = s2)
+    expect_equal(intensity(be_1), intensity(be_ord)[1L])
+    expect_equal(intensity(be_2), intensity(be_ord)[2L])
+    ## unordered files.
+    be_unord <- backendInitialize(ChromBackendSpectra(), spectra = s_unord)
+    expect_equal(normalizePath(dataOrigin(be_unord)),
+                 normalizePath(unname(fls[2:1])))
+    expect_equal(intensity(be_1), intensity(be_unord)[2L])
+    expect_equal(intensity(be_2), intensity(be_unord)[1L])
+    expect_equal(intensity(be_ord), intensity(be_unord)[2:1])
+})
+
 test_that("show method for ChromBackendSpectra works correctly", {
     expect_output(show(be_sp), "1651 spectra")
     expect_output(show(be_sp), "3 chromatograms")
@@ -111,6 +136,7 @@ test_that("factorize() works", {
     tmp$msLevel <- c(1L, 2L, 3L)
     idx_before <- chromSpectraIndex(tmp)
     tmp <- factorize(tmp)
+    int_after <- intensity(tmp)
     idx_after <- chromSpectraIndex(tmp)
     expect_false(identical(idx_before, idx_after))
     expect_identical(levels(chromSpectraIndex(tmp)),
@@ -118,6 +144,17 @@ test_that("factorize() works", {
     tmp@spectra$extra_col <- seq_len(length(tmp@spectra))
     expect_error(factorize(tmp, factorize.by = c("msLevel", "extra_col")),
                  "must be in chromData")
+    expect_equal(intensity(be_sp)[[1L]], int_after[[1L]])
+    expect_equal(int_after[[2L]], numeric())
+    expect_equal(int_after[[3L]], numeric())
+
+    ## Different order.
+    tmp$msLevel <- c(3L, 1L, 2L)
+    tmp <- factorize(tmp)
+    expect_equal(order(levels(chromSpectraIndex(tmp))), c(2, 3, 1))
+    expect_equal(intensity(be_sp)[[2L]], intensity(tmp)[[2L]])
+    expect_equal(intensity(tmp)[[1L]], numeric())
+    expect_equal(intensity(tmp)[[3L]], numeric())
 })
 
 test_that("factorize() fills rt columns with numeric vectors", {
@@ -1262,4 +1299,3 @@ test_that("peaksData returns data in correct order when chromSpectraIndex has du
     ## Row 1 and Row 3 should have similar intensity ratios (both use mz 100-101)
     ## Row 2 and Row 4 should have similar intensity ratios (both use mz 100-102)
 })
-
