@@ -1,3 +1,11 @@
+# Version 1.4
+
+## Changes in 1.4.1
+
+- Fix `ChromBackendSpectra()` issue with MS data files not being provided in
+  alphanumeric order (issue
+  [#71](https://github.com/rformassspectrometry/Chromatograms/issues/71)).
+
 # Version 1.3
 
 ## Change in 1.3.5
