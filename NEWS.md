@@ -1,5 +1,10 @@
 # Version 1.5
 
+## Change in 1.5.2
+
+- Add 3D ggplot based on Guillaume Patoine code in
+  `ggplotChromatograms3D()`
+
 ## Change in 1.5.1
 
 - Fix `ChromBackendSpectra()` issue with MS data files not being provided in
@@ -7,12 +12,6 @@
   [#71](https://github.com/rformassspectrometry/Chromatograms/issues/71)).
 
 # Version 1.3
-
-## Change in 1.3.6
-
-- Fix index in `as.data.frame.Chromatograms()` matching with `chromIndex`.
-- Add 3D ggplot based on Guillaume Patoine code in
-  `ggplotChromatograms3D()`
 
 ## Change in 1.3.5
 
