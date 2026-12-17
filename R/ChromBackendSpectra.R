@@ -274,18 +274,21 @@ setMethod("factorize", "ChromBackendSpectra",
                      spectraVariables(.spectra(object))))
                   stop("All 'factorize.by' variables must be in the ",
                        "Spectra object.")
-            spectra_f <- interaction(as.list(
-                spectraData(.spectra(object), columns = factorize.by)),
-                drop = TRUE, sep = "_")
+            spectra_f <- do.call(
+                paste, c(as.list(spectraData(
+                           .spectra(object), columns = factorize.by)),
+                         list(sep = "_")))
+            spectra_f <- factor(spectra_f, levels = unique(spectra_f))
             cd <- .chromData(object)
 
             if (nrow(cd)) {
                 ## chromData exists: validate and align spectra to it
                 if (!all(factorize.by %in% chromVariables(object)))
                     stop("All 'factorize.by' variables must be in chromData.")
-                cd$chromSpectraIndex <- interaction(cd[, factorize.by,
-                                                       drop = FALSE],
-                                                    drop = TRUE, sep = "_")
+                idx <- do.call(
+                    paste, c(as.list(cd[, factorize.by, drop = FALSE]),
+                             list(sep = "_")))
+                cd$chromSpectraIndex <- factor(idx, levels = unique(idx))
                 object@spectra <- .set_spectra_var(
                     object@spectra, "chromSpectraIndex",
                     factor(as.character(spectra_f),
