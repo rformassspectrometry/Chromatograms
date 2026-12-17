@@ -73,6 +73,9 @@
 #' @param showIndex for `ggplotChromatograms3D()` `logical(1)` whether to show
 #'        the index of the chromatograms in the 3D plot.
 #'
+#' @param colorBy for `ggplotChromatograms3D()` `character(1)` with the name of
+#'     a `chromVariables()` used to colour the chromatograms.
+#'
 #' @param ... Additional arguments to be passed to [plot.default()].
 #'
 #' @return These functions create a plot.
@@ -256,12 +259,13 @@ setMethod("ggplotChromatograms3D", "Chromatograms",
                    xlab = "rtime (s)", ylab = "intensity",
                    xlim = numeric(), ylim = numeric(),
                    main = paste(length(object), "chromatograms"),
-                   col = "#00000080",
+                   col = "#00000080", colorBy = character(),
                    lwd = 1.5, bs = 16, asp = rep(1/30, 2),
                    showIndex = TRUE, ...) {
               nsp <- length(object)
-              if (length(col) != nsp)
-                  col <- rep(col[1], nsp)
+              if (length(colorBy) &&
+                (length(colorBy) != 1 || !colorBy %in% chromVariables(object)))
+                  stop("'colorBy' must be one of 'chromVariables(object)'")
               if (!length(xlim))
                   xlim <- range(unlist(rtime(object)), na.rm = TRUE)
               if (!length(ylim))
@@ -277,5 +281,6 @@ setMethod("ggplotChromatograms3D", "Chromatograms",
               .plot3D_chromatogram(
                     object, z = z, xlab = xlab, ylab = ylab,
                     xlim = xlim, ylim = ylim, main = main, col = col,
-                    lwd = lwd, bs = bs, asp = asp, showIndex = showIndex, ...)
+                    colorBy = colorBy, lwd = lwd, bs = bs, asp = asp,
+                    showIndex = showIndex, ...)
           })

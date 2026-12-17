@@ -428,19 +428,34 @@
         xlab = "rtime (s)", ylab = "intensity",
         xlim = numeric(), ylim = numeric(),
         main = paste("m/z", round(mz(x), 1)),
-        col = "#00000080", lwd = 1.5, bs = 16, asp = rep(1/30, 2),
+        col = "#00000080", colorBy = character(),
+        lwd = 1.5, bs = 16, asp = rep(1/30, 2),
         showIndex = TRUE, orientation = 1){
     if (z == "mz") {
-        v <- as.data.frame.Chromatograms(x, chromVariables = "mz")
+        v <- as.data.frame.Chromatograms(x, chromVariables = c("mz", colorBy))
         ## Levels sorted by m/z, so the traces are drawn from back to front
         v$index <- factor(v$index, levels = unique(v$index[order(v$mz)]))
         v$z_mz <- v$mz
         v$label <- v$mz
     } else {
-        v <- as.data.frame.Chromatograms(x)
+        v <- as.data.frame.Chromatograms(x, chromVariables = colorBy)
         v$label <- v$index
     }
     v$intensity_orient <- orientation * v[, "intensity"]
+
+    ## Colour group of each data point
+    if (length(colorBy)) {
+        v$color_by <- factor(v[[colorBy]], exclude = NULL)
+        levels(v$color_by)[is.na(levels(v$color_by))] <- "NA"
+        if (length(col) != nlevels(v$color_by))
+            col <- rep(col[1], nlevels(v$color_by))
+        names(col) <- levels(v$color_by)
+    } else {
+        v$color_by <- as.character(v$index)
+        if (length(col) != length(x))
+            col <- rep(col[1], length(x))
+        names(col) <- seq_along(x)
+    }
 
     ## Filter the rtime
     if (length(xlim) == 2)
@@ -461,12 +476,8 @@
     ## Data frame with labels position
     labels_pos <- v[v$rtime == ave(v$rtime, v$index, FUN = max), ]
 
-    ## One colour per chromatogram, matched by index rather than level order
-    col <- rep_len(col, length(x))
-    names(col) <- seq_along(x)
-
     gg <- ggplot(v, aes(x = rtime, ymin = ymin, ymax = intensity_orient,
-                    color = index, fill = index)) +
+                    group = index, color = color_by, fill = color_by)) +
         geom_segment(data = grids$bg_grid,
                     aes(x = x1, y = y1, xend = x2, yend = y2),
                     color = "grey80", linewidth = 0.3, linetype = 2,
@@ -492,11 +503,10 @@
                             limits = c(NA, limits$xmax)) +
         labs(x = xlab, y = ylab, title = main) +
         coord_cartesian(expand = FALSE, clip = "off") +
-        scale_color_manual(values = col) +
-        scale_fill_manual(values = col) +
+        scale_color_manual(values = col, name = colorBy) +
+        scale_fill_manual(values = col, name = colorBy) +
         theme(axis.line = element_blank(), axis.ticks = element_blank(),
-            legend.title = element_blank()) +
-        theme(legend.position = "none")
+            legend.position = if (length(colorBy)) "right" else "none")
 
     gg
 }

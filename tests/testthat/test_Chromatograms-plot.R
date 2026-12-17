@@ -260,6 +260,26 @@ test_that("ggplotChromatograms3D works", {
             ggplotChromatograms3D(c_sp, z = "mz")
         ),
         "Chromatograms object contains invalid m/z values")
+
+    expect_error(ggplotChromatograms3D(c_full, colorBy = "not_exist"),
+                "must be one of")
+
+    vdiffr::expect_doppelganger(
+        "ggplotChromatograms3D-colorBy",
+        ggplotChromatograms3D(c_mzr[2:9], colorBy = "precursorMz")
+    )
+
+    vdiffr::expect_doppelganger(
+        "ggplotChromatograms3D-colorBy-red",
+        ggplotChromatograms3D(c_mzr[2:9], colorBy = "precursorMz",
+                                col = c("red", "blue"))
+    )
+
+    vdiffr::expect_doppelganger(
+        "ggplotChromatograms3D-colorBy-all",
+        ggplotChromatograms3D(c_mzr[2:9], colorBy = "precursorMz",
+                                col = c("red", "blue", "green", "purple"))
+    )
 })
 
 test_that(".plot3D_chromatogram works", {

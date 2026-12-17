@@ -87,6 +87,7 @@
   ylim = numeric(),
   main = paste(length(object), "chromatograms"),
   col = "#00000080",
+  colorBy = character(),
   lwd = 1.5,
   bs = 16,
   asp = rep(1/30, 2),
@@ -148,6 +149,9 @@ ggiraph.}
 to be used for the z-axis in the 3D plot. Can be either \code{"index"} (the
 index of the chromatograms) or \code{"mz"} (the m/z values of the
 chromatograms). Defaults to \code{"index"}.}
+
+\item{colorBy}{for \code{ggplotChromatograms3D()} \code{character(1)} with the name of
+a \code{chromVariables()} used to colour the chromatograms.}
 
 \item{showIndex}{for \code{ggplotChromatograms3D()} \code{logical(1)} whether to show
 the index of the chromatograms in the 3D plot.}
