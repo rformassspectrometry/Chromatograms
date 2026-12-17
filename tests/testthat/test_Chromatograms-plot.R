@@ -216,12 +216,17 @@ test_that(".ggplot_single_chromatogram works", {
 test_that("ggplotChromatograms3D works", {
     vdiffr::expect_doppelganger(
         "ggplotChromatograms3D-basic",
-        ggplotChromatograms3D(c_full, col = c("red", "blue"))
+        ggplotChromatograms3D(c_full, col = c("red", "blue", "green"))
     )
 
     vdiffr::expect_doppelganger(
         "ggplotChromatograms3D-xlim",
         ggplotChromatograms3D(c_full, xlim = c(10, 20))
+    )
+
+    vdiffr::expect_doppelganger(
+        "ggplotChromatograms3D-ylim",
+        ggplotChromatograms3D(c_full, ylim = c(10, 1000))
     )
 
     vdiffr::expect_doppelganger(
@@ -241,7 +246,7 @@ test_that("ggplotChromatograms3D works", {
 
     vdiffr::expect_doppelganger(
         "ggplotChromatograms3D-hide-index",
-        ggplotChromatograms3D(c_full, hide_index = TRUE)
+        ggplotChromatograms3D(c_full, showIndex = FALSE)
     )
 
     vdiffr::expect_doppelganger(
@@ -266,6 +271,11 @@ test_that(".plot3D_chromatogram works", {
     vdiffr::expect_doppelganger(
         "plot3D_chromatogram-xlim",
         .plot3D_chromatogram(c_full[1], xlim = c(10, 50), ylim = c(0, 3000))
+    )
+
+    vdiffr::expect_doppelganger(
+        "plot3D_chromatogram-ylim",
+        .plot3D_chromatogram(c_full[1], xlim = c(0, 100), ylim = c(0, 2000))
     )
 
     vdiffr::expect_doppelganger(

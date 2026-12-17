@@ -68,4 +68,4 @@ Collate:
     'Chromatograms-peaksData.R'
     'Chromatograms-plot.R'
     'Chromatograms-processingQueue.R'
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

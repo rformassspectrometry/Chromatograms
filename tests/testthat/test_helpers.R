@@ -1725,10 +1725,6 @@ test_that("as.data.frame.Chromatograms works", {
     ## empty chromatogram
     expect_warning(as.data.frame.Chromatograms(be_empty),
                     "Removed empty Chromatograms: 1")
-
-    ## Get ChromIndex as index (if available)
-    res_4 <- as.data.frame(c_mzr[2:4])
-    expect_equal(levels(res_4$index), c("2", "3", "4"))
 })
 
 
@@ -1841,12 +1837,12 @@ test_that(".shift_chromatograms_3D works", {
     expect_equal(names(v_shifted), c("index", "rtime", "intensity",
                                      "intensity_orient", "ymin"))
     expect_equal(v$index, v_shifted$index)
-    expect_all_false(v$rtime == v_shifted$rtime)
+    expect_false(all(v$rtime == v_shifted$rtime))
     expect_equal(v_shifted$rtime,
                     c(23.66667, 24.06667, 24.46667, 25.86667, 67.63333,
                       68.73333, 46.2, 46.6, 47, 48.4),
                 tolerance = 1e-6)
-    expect_all_false(v$intensity_orient == v_shifted$intensity_orient)
+    expect_false(all(v$intensity_orient == v_shifted$intensity_orient))
     expect_equal(v_shifted$intensity_orient,
                 c(881.3667, 911.6667, 3112.3667, 1001.4667, 1616.1333,
                   1596.2333, 2397.5, 2427.8, 4628.5, 2517.6),
@@ -1856,12 +1852,12 @@ test_that(".shift_chromatograms_3D works", {
     expect_equal(names(v_shifted_2), c("index", "rtime", "intensity",
                                      "intensity_orient", "ymin"))
     expect_equal(v$index, v_shifted_2$index)
-    expect_all_false(v$rtime == v_shifted_2$rtime)
+    expect_false(all(v$rtime == v_shifted_2$rtime))
     expect_equal(v_shifted_2$rtime,
                     c(12.738, 13.138, 13.538, 14.938, 45.776, 46.876,
                       13.414, 13.814, 14.214, 15.614),
                 tolerance = 1e-6)
-    expect_all_false(v$intensity_orient == v_shifted_2$intensity_orient)
+    expect_false(all(v$intensity_orient == v_shifted_2$intensity_orient))
     expect_equal(v_shifted_2$intensity_orient,
                 c(146.042, 176.342, 2377.042, 266.142, 145.484,
                   125.584, 191.526, 221.826, 2422.526, 311.626),

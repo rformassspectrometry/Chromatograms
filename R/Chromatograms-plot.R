@@ -70,7 +70,7 @@
 #'        index of the chromatograms) or `"mz"` (the m/z values of the
 #'        chromatograms). Defaults to `"index"`.
 #'
-#' @param hide_index for `ggplotChromatograms3D()` `logical(1)` whether to hide
+#' @param showIndex for `ggplotChromatograms3D()` `logical(1)` whether to show
 #'        the index of the chromatograms in the 3D plot.
 #'
 #' @param ... Additional arguments to be passed to [plot.default()].
@@ -258,7 +258,7 @@ setMethod("ggplotChromatograms3D", "Chromatograms",
                    main = paste(length(object), "chromatograms"),
                    col = "#00000080",
                    lwd = 1.5, bs = 16, asp = rep(1/30, 2),
-                   hide_index = FALSE, ...) {
+                   showIndex = TRUE, ...) {
               nsp <- length(object)
               if (length(col) != nsp)
                   col <- rep(col[1], nsp)
@@ -268,8 +268,7 @@ setMethod("ggplotChromatograms3D", "Chromatograms",
                   ylim <- c(0, max(unlist(intensity(object)), na.rm = TRUE))
 
               z <- match.arg(z)
-              if (z == "mz" &&
-                    any(is.na(mz(object))) | any(mz(object) == Inf)) {
+              if (z == "mz" && !all(is.finite(mz(object)))) {
                   warning("Chromatograms object contains invalid m/z values. ",
                           "Using 'index' for z-axis instead of 'mz'.")
                   z <- "index"
@@ -278,5 +277,5 @@ setMethod("ggplotChromatograms3D", "Chromatograms",
               .plot3D_chromatogram(
                     object, z = z, xlab = xlab, ylab = ylab,
                     xlim = xlim, ylim = ylim, main = main, col = col,
-                    lwd = lwd, bs = bs, asp = asp, hide_index = hide_index, ...)
+                    lwd = lwd, bs = bs, asp = asp, showIndex = showIndex, ...)
           })

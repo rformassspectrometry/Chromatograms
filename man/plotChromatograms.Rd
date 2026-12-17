@@ -90,7 +90,7 @@
   lwd = 1.5,
   bs = 16,
   asp = rep(1/30, 2),
-  hide_index = FALSE,
+  showIndex = TRUE,
   ...
 )
 }
@@ -149,7 +149,7 @@ to be used for the z-axis in the 3D plot. Can be either \code{"index"} (the
 index of the chromatograms) or \code{"mz"} (the m/z values of the
 chromatograms). Defaults to \code{"index"}.}
 
-\item{hide_index}{for \code{ggplotChromatograms3D()} \code{logical(1)} whether to hide
+\item{showIndex}{for \code{ggplotChromatograms3D()} \code{logical(1)} whether to show
 the index of the chromatograms in the 3D plot.}
 }
 \value{

@@ -429,27 +429,29 @@
         xlim = numeric(), ylim = numeric(),
         main = paste("m/z", round(mz(x), 1)),
         col = "#00000080", lwd = 1.5, bs = 16, asp = rep(1/30, 2),
-        hide_index = FALSE, orientation = 1){
+        showIndex = TRUE, orientation = 1){
     if (z == "mz") {
         v <- as.data.frame.Chromatograms(x, chromVariables = "mz")
-        v$index <- factor(v[, "mz"], levels = unique(v[, "mz"]))
+        ## Levels sorted by m/z, so the traces are drawn from back to front
+        v$index <- factor(v$index, levels = unique(v$index[order(v$mz)]))
+        v$z_mz <- v$mz
+        v$label <- v$mz
     } else {
         v <- as.data.frame.Chromatograms(x)
+        v$label <- v$index
     }
     v$intensity_orient <- orientation * v[, "intensity"]
 
     ## Filter the rtime
     if (length(xlim) == 2)
         v <- v[v$rtime >= xlim[1] & v$rtime <= xlim[2], ]
-    ## Filter the intensity
-    if (length(ylim) == 2)
-        v <- v[v$intensity_orient >= ylim[1] & v$intensity_orient <= ylim[2], ]
 
     if (length(asp) == 1)
         asp <- rep(asp, 2)
 
     ## Get limits for the 3D perspective
-    limits <- .data_limits_3D(v, asp = asp)
+    limits <- .data_limits_3D(v, asp = asp, ylim = ylim)
+    v <- .clip_traces(v, limits$ylims)
     ## Shift the chromatograms to get the 3D perspective
     v <- .shift_chromatograms_3D(v, asp = asp, limits = limits)
     v$index <- factor(v$index, levels = rev(levels(v$index)))
@@ -458,6 +460,10 @@
 
     ## Data frame with labels position
     labels_pos <- v[v$rtime == ave(v$rtime, v$index, FUN = max), ]
+
+    ## One colour per chromatogram, matched by index rather than level order
+    col <- rep_len(col, length(x))
+    names(col) <- seq_along(x)
 
     gg <- ggplot(v, aes(x = rtime, ymin = ymin, ymax = intensity_orient,
                     color = index, fill = index)) +
@@ -470,11 +476,12 @@
                     color = "grey20", linewidth = 0.5, linetype = 1,
                     inherit.aes = FALSE, na.rm = TRUE) +
         geom_ribbon(alpha = 0.35, color = NA, na.rm = TRUE) +
-        geom_line(aes(y = intensity_orient), linewidth = lwd, na.rm = TRUE)
+        geom_line(aes(y = ifelse(outside, NA, intensity_orient)),
+                    linewidth = lwd, na.rm = TRUE)
 
-    if (!hide_index)
+    if (showIndex)
         gg <- gg + geom_text(data = labels_pos,
-                aes(y = intensity_orient, label = index), color = "black",
+                aes(y = intensity_orient, label = label), color = "black",
                 hjust = 0, nudge_x = 0.02, size = bs*0.4, lineheight = 0.65,
                 na.rm = TRUE)
 
@@ -504,7 +511,7 @@
 #' @author Gabriele Tomè, Guillaume Patoine
 #'
 #' @noRd
-.data_limits_3D <- function(dat, asp = rep(1/3, 2)) {
+.data_limits_3D <- function(dat, asp = rep(1/3, 2), ylim = numeric()) {
     offlab <- levels(dat$index)
     ## Data limits
     xlims <- range(dat$rtime)
@@ -513,7 +520,9 @@
     xticks <- xticks[xticks < xlims[2]]
     interx <- xlims[1] + (length(offlab) + 1) * asp[1] * xran
 
-    ylims <- range(dat$intensity_orient)
+    ylims <- range(dat$intensity_orient, na.rm = TRUE)
+    if (length(ylim) == 2)
+        ylims[is.finite(ylim)] <- ylim[is.finite(ylim)]
     yran <- ylims[2] - ylims[1]
     yticks <- pretty(ylims, 4)
     yticks <- yticks[yticks < ylims[2]]
@@ -591,6 +600,40 @@
     list(base_grid = base_grid, bg_grid = bg_grid)
 }
 
+#' Clip each chromatogram to the intensity limits
+#'
+#' @param v `data.frame` of Chromatograms object
+#' @param ylim `numeric` with the lower and upper intensity limits
+#'
+#' @returns `data.frame` with intensities capped to `ylim`, points added where
+#' a trace crosses a limit and a `logical` column `outside` flagging the
+#' capped points
+#'
+#' @author Gabriele Tomè
+#'
+#' @noRd
+.clip_traces <- function(v, ylim) {
+    res <- lapply(split(v, v$index, drop = TRUE), function(d) {
+        for (b in ylim) {
+            ## Distance of each point from the limit
+            y <- d$intensity_orient - b
+            ## Finds neighbouring points crossing the limit
+            i <- which(y[-length(y)] * y[-1] < 0)
+            new <- d[i, ]
+            ## Used to compute the crossing's rtime
+            f <- y[i] / (y[i] - y[i + 1])
+            new$rtime <- d$rtime[i] + f * (d$rtime[i + 1] - d$rtime[i])
+            new$intensity_orient <- rep(b, length(i))
+            d <- rbind(d, new)
+        }
+        d
+    })
+    v <- do.call(rbind, res)
+    v$outside <- v$intensity_orient > ylim[2]
+    v$intensity_orient <- pmin(pmax(v$intensity_orient, ylim[1]), ylim[2])
+    v
+}
+
 #' Shift chromatograms to get the 3D perspective
 #'
 #' @param dat `data.frame` of Chromatograms object
@@ -608,8 +651,8 @@
     ## the 3D perspective
     offlab <- levels(dat$index)
     idx_offset <- match(dat$index, offlab)
-    if ("mz" %in% names(dat)){
-        x <- as.numeric(offlab[idx_offset])
+    if ("z_mz" %in% names(dat)) {
+        x <- dat$z_mz
         rng <- range(x, na.rm = TRUE)
         to <- c(1, length(offlab))
         idx_offset <- if (diff(rng) == 0) {
@@ -662,10 +705,7 @@
 as.data.frame.Chromatograms <- function(x, row.names = NULL, optional = FALSE,
                                         chromVariables = character(), ...) {
     v_l <- peaksData(x)
-    if(!length(x) | any(is.na(chromIndex(x))))
-        names(v_l) <- seq_along(v_l)
-    else
-        names(v_l) <- chromIndex(x)
+    names(v_l) <- seq_along(v_l)
 
     v <- as.data.frame(rbindlist(v_l, idcol = "index"))
     if(length(removed <- setdiff(names(v_l), unique(v$index))))
