@@ -666,6 +666,13 @@ into one plot.
 plotChromatogramsOverlay(chr_s, col = col3)
 ```
 
+The `ggplotChromatograms3D()` function can be used to show the chromatograms in
+a single 3D perspective plot, built with `ggplot2`.
+
+```{r}
+ggplotChromatograms3D(chr, col = col3[1:2], asp = 0.2)
+```
+
 # Extracting chromatographic regions of interest
 
 The `chromExtract()` function allows you to extract specific regions of interest
