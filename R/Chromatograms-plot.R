@@ -32,7 +32,8 @@
 #' @param col color to be used to draw the peaks. Should be either of length 1,
 #'        or equal to the number of chromatograms (to plot each chromatograms
 #'        in a different color) or be a `list` with colors for each individual
-#'        peak in each spectrum.
+#'        peak in each spectrum. For `ggplotChromatograms3D()` with `colorBy`
+#'        should equal the number of groups.
 #'
 #' @param axes `logical(1)` whether (x and y) axes should be drawn.
 #'
@@ -74,9 +75,9 @@
 #'        the index of the chromatograms in the 3D plot.
 #'
 #' @param colorBy for `ggplotChromatograms3D()` `character(1)` with the name of
-#'     a `chromVariables()` used to colour the chromatograms.
+#'        a `chromVariables()` used to colour the chromatograms.
 #'
-#' @param ... Additional arguments to be passed to [plot.default()].
+#' @param ... Additional arguments to be passed.
 #'
 #' @return These functions create a plot.
 #'
@@ -123,6 +124,9 @@
 #'
 #' ## Overlay all chromatograms
 #' plotChromatogramsOverlay(chr[1:2], col = c("green", "blue"))
+#'
+#' ## 3D visualization
+#' ggplotChromatograms3D(chr[1:2], col = c("green", "blue"), colorBy = "mz")
 #'
 NULL
 
@@ -259,7 +263,7 @@ setMethod("ggplotChromatograms3D", "Chromatograms",
                    xlab = "rtime (s)", ylab = "intensity",
                    xlim = numeric(), ylim = numeric(),
                    main = paste(length(object), "chromatograms"),
-                   col = "#00000080", colorBy = character(),
+                   col = NULL, colorBy = character(),
                    lwd = 1.5, bs = 16, asp = rep(1/30, 2),
                    showIndex = TRUE, ...) {
               nsp <- length(object)

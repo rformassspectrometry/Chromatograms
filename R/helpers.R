@@ -421,6 +421,8 @@
 #' @importFrom ggplot2 labs coord_cartesian scale_fill_manual
 #' @importFrom ggplot2 scale_color_manual theme element_blank
 #'
+#' @importFrom grDevices hcl.colors
+#'
 #' @author Gabriele Tomè, Guillaume Patoine
 #'
 #' @noRd
@@ -428,7 +430,7 @@
         xlab = "rtime (s)", ylab = "intensity",
         xlim = numeric(), ylim = numeric(),
         main = paste("m/z", round(mz(x), 1)),
-        col = "#00000080", colorBy = character(),
+        col = NULL, colorBy = character(),
         lwd = 1.5, bs = 16, asp = rep(1/30, 2),
         showIndex = TRUE, orientation = 1){
     if (z == "mz") {
@@ -447,11 +449,20 @@
     if (length(colorBy)) {
         v$color_by <- factor(v[[colorBy]], exclude = NULL)
         levels(v$color_by)[is.na(levels(v$color_by))] <- "NA"
-        if (length(col) != nlevels(v$color_by))
-            col <- rep(col[1], nlevels(v$color_by))
+        ngroups <- nlevels(v$color_by)
+        if (!is.null(col) && length(col) != ngroups) {
+            warning("'col' has ", length(col), " colour(s) but '", colorBy,
+                    "' has ", ngroups, " groups. Using the default palette.",
+                    call. = FALSE)
+            col <- NULL
+        }
+        if (is.null(col))
+            col <- hcl.colors(ngroups, "Dark 3")
         names(col) <- levels(v$color_by)
     } else {
         v$color_by <- as.character(v$index)
+        if (is.null(col))
+            col <- "#00000080"
         if (length(col) != length(x))
             col <- rep(col[1], length(x))
         names(col) <- seq_along(x)

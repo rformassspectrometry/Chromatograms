@@ -86,7 +86,7 @@
   xlim = numeric(),
   ylim = numeric(),
   main = paste(length(object), "chromatograms"),
-  col = "#00000080",
+  col = NULL,
   colorBy = character(),
   lwd = 1.5,
   bs = 16,
@@ -127,13 +127,14 @@ spectrum's MS level and retention time (in seconds) is used.}
 \item{col}{color to be used to draw the peaks. Should be either of length 1,
 or equal to the number of chromatograms (to plot each chromatograms
 in a different color) or be a \code{list} with colors for each individual
-peak in each spectrum.}
+peak in each spectrum. For \code{ggplotChromatograms3D()} with \code{colorBy}
+should equal the number of groups.}
 
 \item{asp}{\code{numeric(1)} the aspect ratio of the plot, i.e. the ratio of
 the y-axis to the x-axis. Defaults to 1 for R base plot and 1/2 for
 ggplot.}
 
-\item{...}{Additional arguments to be passed to \code{\link[=plot.default]{plot.default()}}.}
+\item{...}{Additional arguments to be passed.}
 
 \item{axes}{\code{logical(1)} whether (x and y) axes should be drawn.}
 
@@ -206,6 +207,9 @@ plotChromatograms(chr[1:2], col = c("green", "blue"))
 
 ## Overlay all chromatograms
 plotChromatogramsOverlay(chr[1:2], col = c("green", "blue"))
+
+## 3D visualization
+ggplotChromatograms3D(chr[1:2], col = c("green", "blue"), colorBy = "mz")
 
 }
 \author{

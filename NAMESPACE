@@ -148,6 +148,7 @@ importFrom(ggplot2,
 importFrom(grDevices,
   dev.flush,
   dev.hold,
+  hcl.colors,
   n2mfrow,
   xy.coords
 )

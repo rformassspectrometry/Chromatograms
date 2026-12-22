@@ -269,11 +269,12 @@ test_that("ggplotChromatograms3D works", {
         ggplotChromatograms3D(c_mzr[2:9], colorBy = "precursorMz")
     )
 
-    vdiffr::expect_doppelganger(
-        "ggplotChromatograms3D-colorBy-red",
-        ggplotChromatograms3D(c_mzr[2:9], colorBy = "precursorMz",
-                                col = c("red", "blue"))
-    )
+    expect_warning(
+        vdiffr::expect_doppelganger(
+            "ggplotChromatograms3D-colorBy-red",
+            ggplotChromatograms3D(c_mzr[2:9], colorBy = "precursorMz",
+                                    col = c("red", "blue"))
+        ),regexp = "has 4 groups. Using the default palette.")
 
     vdiffr::expect_doppelganger(
         "ggplotChromatograms3D-colorBy-all",
