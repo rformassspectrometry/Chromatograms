@@ -1,5 +1,10 @@
 # Version 1.5
 
+## Change in 1.5.2
+
+- Add 3D ggplot based on Guillaume Patoine code in
+  `ggplotChromatograms3D()`
+
 ## Change in 1.5.1
 
 - Fix `ChromBackendSpectra()` issue with MS data files not being provided in

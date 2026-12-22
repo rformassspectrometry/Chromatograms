@@ -6,6 +6,7 @@
 \alias{plotChromatogramsOverlay,Chromatograms-method}
 \alias{ggplotChromatograms,Chromatograms-method}
 \alias{ggplotChromatogramsOverlay,Chromatograms-method}
+\alias{ggplotChromatograms3D,Chromatograms-method}
 \title{Plot chromatograms}
 \usage{
 \S4method{plotChromatograms}{Chromatograms}(
@@ -76,6 +77,23 @@
   frame.plot = axes,
   ...
 )
+
+\S4method{ggplotChromatograms3D}{Chromatograms}(
+  object,
+  z = c("index", "mz"),
+  xlab = "rtime (s)",
+  ylab = "intensity",
+  xlim = numeric(),
+  ylim = numeric(),
+  main = paste(length(object), "chromatograms"),
+  col = NULL,
+  colorBy = character(),
+  lwd = 1.5,
+  bs = 16,
+  asp = rep(1/30, 2),
+  showIndex = TRUE,
+  ...
+)
 }
 \arguments{
 \item{object}{A \link{Chromatograms} object.}
@@ -109,13 +127,14 @@ spectrum's MS level and retention time (in seconds) is used.}
 \item{col}{color to be used to draw the peaks. Should be either of length 1,
 or equal to the number of chromatograms (to plot each chromatograms
 in a different color) or be a \code{list} with colors for each individual
-peak in each spectrum.}
+peak in each spectrum. For \code{ggplotChromatograms3D()} with \code{colorBy}
+should equal the number of groups.}
 
 \item{asp}{\code{numeric(1)} the aspect ratio of the plot, i.e. the ratio of
 the y-axis to the x-axis. Defaults to 1 for R base plot and 1/2 for
 ggplot.}
 
-\item{...}{Additional arguments to be passed to \code{\link[=plot.default]{plot.default()}}.}
+\item{...}{Additional arguments to be passed.}
 
 \item{axes}{\code{logical(1)} whether (x and y) axes should be drawn.}
 
@@ -126,6 +145,17 @@ plotting area.}
 
 \item{interactive}{\code{logical(1)} return the interactive ggplot based on
 ggiraph.}
+
+\item{z}{for \code{ggplotChromatograms3D()} \code{character(1)} defining the variable
+to be used for the z-axis in the 3D plot. Can be either \code{"index"} (the
+index of the chromatograms) or \code{"mz"} (the m/z values of the
+chromatograms). Defaults to \code{"index"}.}
+
+\item{colorBy}{for \code{ggplotChromatograms3D()} \code{character(1)} with the name of
+a \code{chromVariables()} used to colour the chromatograms.}
+
+\item{showIndex}{for \code{ggplotChromatograms3D()} \code{logical(1)} whether to show
+the index of the chromatograms in the 3D plot.}
 }
 \value{
 These functions create a plot.
@@ -177,6 +207,9 @@ plotChromatograms(chr[1:2], col = c("green", "blue"))
 
 ## Overlay all chromatograms
 plotChromatogramsOverlay(chr[1:2], col = c("green", "blue"))
+
+## 3D visualization
+ggplotChromatograms3D(chr[1:2], col = c("green", "blue"), colorBy = "mz")
 
 }
 \author{

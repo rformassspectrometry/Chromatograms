@@ -32,7 +32,8 @@
 #' @param col color to be used to draw the peaks. Should be either of length 1,
 #'        or equal to the number of chromatograms (to plot each chromatograms
 #'        in a different color) or be a `list` with colors for each individual
-#'        peak in each spectrum.
+#'        peak in each spectrum. For `ggplotChromatograms3D()` with `colorBy`
+#'        should equal the number of groups.
 #'
 #' @param axes `logical(1)` whether (x and y) axes should be drawn.
 #'
@@ -63,9 +64,20 @@
 #' @param bs `numeric(1)` font size for ggplot.
 #'
 #' @param interactive `logical(1)` return the interactive ggplot based on
-#'     ggiraph.
+#'        ggiraph.
 #'
-#' @param ... Additional arguments to be passed to [plot.default()].
+#' @param z for `ggplotChromatograms3D()` `character(1)` defining the variable
+#'        to be used for the z-axis in the 3D plot. Can be either `"index"` (the
+#'        index of the chromatograms) or `"mz"` (the m/z values of the
+#'        chromatograms). Defaults to `"index"`.
+#'
+#' @param showIndex for `ggplotChromatograms3D()` `logical(1)` whether to show
+#'        the index of the chromatograms in the 3D plot.
+#'
+#' @param colorBy for `ggplotChromatograms3D()` `character(1)` with the name of
+#'        a `chromVariables()` used to colour the chromatograms.
+#'
+#' @param ... Additional arguments to be passed.
 #'
 #' @return These functions create a plot.
 #'
@@ -112,6 +124,9 @@
 #'
 #' ## Overlay all chromatograms
 #' plotChromatogramsOverlay(chr[1:2], col = c("green", "blue"))
+#'
+#' ## 3D visualization
+#' ggplotChromatograms3D(chr[1:2], col = c("green", "blue"), colorBy = "mz")
 #'
 NULL
 
@@ -239,3 +254,37 @@ setMethod("ggplotChromatogramsOverlay", "Chromatograms",
                   gg
               }
             })
+
+#' @rdname plotChromatograms
+#'
+#' @exportMethod ggplotChromatograms3D
+setMethod("ggplotChromatograms3D", "Chromatograms",
+          function(object, z = c("index", "mz"),
+                   xlab = "rtime (s)", ylab = "intensity",
+                   xlim = numeric(), ylim = numeric(),
+                   main = paste(length(object), "chromatograms"),
+                   col = NULL, colorBy = character(),
+                   lwd = 1.5, bs = 16, asp = rep(1/30, 2),
+                   showIndex = TRUE, ...) {
+              nsp <- length(object)
+              if (length(colorBy) &&
+                (length(colorBy) != 1 || !colorBy %in% chromVariables(object)))
+                  stop("'colorBy' must be one of 'chromVariables(object)'")
+              if (!length(xlim))
+                  xlim <- range(unlist(rtime(object)), na.rm = TRUE)
+              if (!length(ylim))
+                  ylim <- c(0, max(unlist(intensity(object)), na.rm = TRUE))
+
+              z <- match.arg(z)
+              if (z == "mz" && !all(is.finite(mz(object)))) {
+                  warning("Chromatograms object contains invalid m/z values. ",
+                          "Using 'index' for z-axis instead of 'mz'.")
+                  z <- "index"
+              }
+
+              .plot3D_chromatogram(
+                    object, z = z, xlab = xlab, ylab = ylab,
+                    xlim = xlim, ylim = ylim, main = main, col = col,
+                    colorBy = colorBy, lwd = lwd, bs = bs, asp = asp,
+                    showIndex = showIndex, ...)
+          })
